@@ -1,8 +1,8 @@
 # Lemon.io MCP
 
-> Hire vetted senior developers, browse who is available, draft job descriptions, and prepare technical interviews — right inside your Claude conversation.
+> Hire vetted senior developers, browse who is available, book a call with the Lemon.io team, draft job descriptions, and prepare technical interviews — right inside your Claude conversation.
 
-Lemon.io MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server that connects Claude to [Lemon.io](https://lemon.io), a marketplace of pre-vetted senior developers. Describe your project in chat: Claude shows you available developers who match your stack, gathers the details, shows you a preview, and — on your confirmation — submits the hiring request to Lemon.io with the developers you shortlisted. You can also generate tailored job descriptions and pull technical interview questions without leaving the conversation.
+Lemon.io MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server that connects Claude to [Lemon.io](https://lemon.io), a marketplace of pre-vetted senior developers. Describe your project in chat: Claude shows you available developers who match your stack, gathers the details, shows you a preview, and — on your confirmation — submits the hiring request to Lemon.io with the developers you shortlisted. Then you can book a call with the Lemon.io team in a calendar right in the chat. You can also generate tailored job descriptions and pull technical interview questions without leaving the conversation.
 
 No account, API key, or local setup required — it's a hosted server you connect to in one step.
 
@@ -10,6 +10,7 @@ No account, API key, or local setup required — it's a hosted server you connec
 
 - **Hire a developer** — submit a hiring request to Lemon.io and get hand-matched, vetted senior candidates (first CVs typically within 24 hours).
 - **Browse available developers** — see vetted developers who match your stack, role, seniority and location as cards, shortlist the ones you want to interview, and Claude turns the shortlist into a ready Lemon.io request.
+- **Book a call** — pick a time in a calendar right in the chat to talk with the Lemon.io team about your ideal candidate. Claude offers it after you submit a request, or ask for it any time.
 - **Write a job description** — generate a professional, role-specific JD from your requirements.
 - **Prepare interviews** — get curated technical interview questions by stack and seniority.
 
@@ -33,12 +34,20 @@ https://mcp.lemon.io/mcp
 
 ### Claude Desktop / Claude.ai
 
-1. Open **Settings → Connectors**.
+1. Open **Settings → Connectors** ([claude.ai/customize/connectors](https://claude.ai/customize/connectors)).
 2. Click **Add custom connector**.
 3. Name it `Lemon.io` and paste the server URL above.
 4. Click **Connect**.
 
 That's it — Lemon.io tools are now available in your conversations.
+
+On Team and Enterprise plans only an Owner can add it (**Organization settings → Connectors**); members then connect it on their own Connectors page.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http lemon-io https://mcp.lemon.io/mcp
+```
 
 ### ChatGPT
 
@@ -79,11 +88,36 @@ If you do configure it by hand, the entry is:
 
 ### Cursor
 
-Install from the [Cursor Directory listing](https://cursor.directory/plugins/lemonio-mcp), or add the same block to `~/.cursor/mcp.json`.
+[Install in one click](https://cursor.com/install-mcp?name=lemon-io&config=eyJ1cmwiOiJodHRwczovL21jcC5sZW1vbi5pby9tY3AifQ%3D%3D), install from the [Cursor Directory listing](https://cursor.directory/plugins/lemonio-mcp), or add this to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "lemon-io": {
+      "url": "https://mcp.lemon.io/mcp"
+    }
+  }
+}
+```
+
+### VS Code (GitHub Copilot Chat)
+
+[Install in one click](https://vscode.dev/redirect/mcp/install?name=lemon-io&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.lemon.io%2Fmcp%22%7D), or add this to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "lemon-io": {
+      "type": "http",
+      "url": "https://mcp.lemon.io/mcp"
+    }
+  }
+}
+```
 
 ### Other MCP clients
 
-Any client that speaks streamable HTTP can connect to `https://mcp.lemon.io/mcp`. No API key, token, or environment variable is required — the server is public and read-only apart from `submit_form`, which only sends a hiring request after you confirm it.
+Any client that speaks streamable HTTP can connect to `https://mcp.lemon.io/mcp`. No API key, token, or environment variable is required — the server is public and read-only apart from two actions you take yourself: `submit_form` sends a hiring request only after you confirm it, and the calendar books a call only when you click **Book the call**.
 
 ## Example prompts
 
@@ -91,6 +125,7 @@ Any client that speaks streamable HTTP can connect to `https://mcp.lemon.io/mcp`
 - *"Show me available senior Python developers from Europe."*
 - *"Write a job description for a full-stack engineer with Node.js and AWS."*
 - *"Give me 10 interview questions for a mid-level Python developer."*
+- *"I'd like to talk to someone at Lemon.io — book a call."*
 
 ## How it works
 
@@ -101,6 +136,7 @@ Claude uses the server's tools to guide you through each task. For hiring:
 3. Claude asks only for the details it still needs, one step at a time, with your name and email last.
 4. Claude shows you a **preview** of the request, including your shortlisted developers, and only submits it **after you explicitly confirm** — nothing is sent to Lemon.io without your approval.
 5. After submitting, you get a link to follow your request on Magic Lemon (sign in with the email you gave). Lemon.io hand-matches candidates and typically sends the first CVs within 24 hours.
+6. Claude then offers a call with the Lemon.io team. In clients that render MCP Apps, a calendar opens in the chat: pick a day and time, check your name and email, and click **Book the call** — a calendar invite arrives by email. **Book later** closes it without booking. If the calendar does not appear in your client, Claude gives you the booking link instead.
 
 ## Tools
 
@@ -112,14 +148,18 @@ Claude uses the server's tools to guide you through each task. For hiring:
 | `get_interview_questions` | Fetches interview questions (with or without answers) for a stack and seniority | None (read-only) |
 | `find_developers` | Searches available, vetted Lemon.io developers by skills, role, seniority, country and years of experience | None (read-only) |
 | `show_developer_matches` | Shows the matching developers as interactive cards you can shortlist from | None (read-only) |
+| `book_a_call` | Shows a calendar in the chat to book a call with the Lemon.io team | None — you book in the calendar |
 | `preview_form` | Shows your hiring request for review before anything is sent | None — no data sent |
 | `submit_form` | Sends the confirmed request to Lemon.io and returns a link to follow it | Sends your request to Lemon.io |
+
+The calendar uses two more tools that only it calls (Claude does not see them): `get_call_slots` loads free call times (read-only), and `book_call` books the time you chose when you click **Book the call**.
 
 ## Privacy
 
 - No sign-up or credentials needed to use the server.
 - Browsing developers sends nothing about you to Lemon.io.
 - Only the hiring details you review and confirm — including the developers you shortlisted — are sent to Lemon.io so the team can reach out with matches.
+- Booking a call sends your name, email, the time you picked and any details the calendar asks for to Lemon.io's HubSpot calendar, only when you click **Book the call**.
 
 ## About Lemon.io
 
